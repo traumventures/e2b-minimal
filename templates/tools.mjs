@@ -1,4 +1,4 @@
-// Template "tools": uv (using the base image's Python), Bun and Typst on top
+// Template "tools": uv (using the base image's Python), Bun, Typst and tinymist on top
 // of the base template.
 //
 //   cd templates && npm install
@@ -10,6 +10,7 @@ import { Template } from 'e2b'
 const BUN_VERSION = '1.4.4'
 const UV_VERSION = '0.13.1'
 const TYPST_VERSION = '0.15.1'
+const TINYMIST_VERSION = '0.15.14'
 
 export const tools = Template()
   .fromTemplate('base')
@@ -37,8 +38,19 @@ export const tools = Template()
     ],
     { user: 'root' },
   )
+  // tinymist, for Typst's live preview (`tinymist preview`, Kajo's canvas),
+  // static musl build from the GitHub release.
+  .runCmd(
+    [
+      `curl -fsSL -o /tmp/tinymist.tar.gz https://github.com/Myriad-Dreamin/tinymist/releases/download/v${TINYMIST_VERSION}/tinymist-x86_64-unknown-linux-musl.tar.gz`,
+      'tar -xzf /tmp/tinymist.tar.gz -C /tmp',
+      'install -m 0755 /tmp/tinymist-x86_64-unknown-linux-musl/tinymist /usr/local/bin/tinymist',
+      'rm -rf /tmp/tinymist.tar.gz /tmp/tinymist-x86_64-unknown-linux-musl',
+    ],
+    { user: 'root' },
+  )
   .setEnvs({ UV_PYTHON_PREFERENCE: 'only-system', UV_PYTHON_DOWNLOADS: 'never', UV_LINK_MODE: 'copy' })
-  .runCmd('uv --version && python --version && bun --version && typst --version')
+  .runCmd('uv --version && python --version && bun --version && typst --version && tinymist --version')
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   // No cpuCount/memoryMB: the server's defaults apply (all cores and
